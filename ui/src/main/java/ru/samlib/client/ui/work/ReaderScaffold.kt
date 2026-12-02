@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import ru.samlib.client.domain.repository.TtsPlaybackControls
+import ru.samlib.client.domain.repository.TtsPlaybackState
 import ru.samlib.client.domain.settings.ReaderFont
 import ru.samlib.client.domain.settings.ReaderTheme
 import ru.samlib.client.ui.R
@@ -195,7 +197,11 @@ fun ReaderScaffold(
         }
     }
 
-    val ttsState by player.state.collectAsState()
+    // Плеер общий на приложение: озвучка другой книги (в т.ч. на паузе) не должна ни скроллить
+    // эту читалку к своему блоку, ни глушить сохранение её позиции.
+    val currentLink by rememberUpdatedState(state.resolvedLink)
+    val rawTtsState by player.state.collectAsState()
+    val ttsState = if (rawTtsState.isFor(state.resolvedLink)) rawTtsState else TtsPlaybackState()
     val ttsActive = ttsState.active
     val ttsPlaying = ttsState.playing
     val speakBlock = ttsState.blockIndex
@@ -281,7 +287,7 @@ fun ReaderScaffold(
     LaunchedEffect(listState, positionRestored) {
         if (!positionRestored) return@LaunchedEffect
         snapshotFlow { listState.firstVisibleItemIndex }.collect { idx ->
-            if (player.state.value.active) {
+            if (player.state.value.isFor(currentLink)) {
                 // Любой скролл (в т.ч. автоскролл TTS) сбрасывает таймер сна — но только пока
                 // экран виден. В фоне (после onPause) скролл не продлевает таймер, иначе он
                 // никогда не досчитал бы до конца во время фоновой озвучки.
@@ -530,6 +536,8 @@ fun ReaderScaffold(
         )
     }
 }
+
+private fun TtsPlaybackState.isFor(link: String?): Boolean = active && link != null && workLink == link
 
 /** Название языка по BCP-47 коду на русском (приложение русскоязычное, не зависит от локали системы). */
 private fun languageName(code: String): String = Locale(code).getDisplayLanguage(Locale("ru")).ifBlank { code }

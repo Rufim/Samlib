@@ -11,6 +11,8 @@ data class TtsPlaybackState(
     val wordStart: Int = -1,
     val wordEnd: Int = -1,
     val title: String? = null,
+    /** Книга, которую озвучивает плеер: читалка другой книги не должна реагировать на это состояние. */
+    val workLink: String? = null,
     /** Время (epoch ms), когда таймер сна остановит озвучку; null — таймер выключен. */
     val sleepUntilMillis: Long? = null,
 )
