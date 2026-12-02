@@ -46,7 +46,7 @@ class WorkViewModel(
     private val player: TtsPlaybackControls,
 ) : ViewModel(),
     ContainerHost<WorkState, WorkSideEffect> {
-    override val container = viewModelScope.container<WorkState, WorkSideEffect>(WorkState())
+    override val container = viewModelScope.container<WorkState, WorkSideEffect>(WorkState(resolvedLink = link))
 
     /** Оригинальные блоки на время показа перевода. */
     private var originalBlocks: List<ContentBlock>? = null

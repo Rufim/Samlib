@@ -278,6 +278,8 @@ class TtsPlayer(
      * не страшно, эту же работу повторно и корректно проделает более новый вызов.
      */
     private fun previewHighlight(request: TtsStartRequest) {
+        // переключение озвучки на другую книгу: позицию прежней переносим в БД, пока ссылка известна
+        if (currentWorkLink != null && currentWorkLink != request.workLink) flushCurrent()
         items = request.phrases
         textCache.setBlocks(request.blocks)
         currentWorkLink = request.workLink
@@ -287,7 +289,8 @@ class TtsPlayer(
             }
         lastSavedBlock = -1
         pos = computeStartPos(request)
-        _state.value = TtsPlaybackState(active = true, playing = true, title = request.title)
+        _state.value =
+            TtsPlaybackState(active = true, playing = true, title = request.title, workLink = request.workLink)
         highlight(pos)
     }
 
