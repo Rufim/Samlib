@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "ru.samlib.client.testfixtures"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
