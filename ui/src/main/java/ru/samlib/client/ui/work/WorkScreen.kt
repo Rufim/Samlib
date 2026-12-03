@@ -14,6 +14,7 @@ import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 import ru.samlib.client.ui.R
+import ru.samlib.client.ui.common.rememberNotificationPermissionRequest
 import ru.samlib.client.ui.common.resolveSamlibHref
 
 @Composable
@@ -36,6 +37,7 @@ fun WorkScreen(
         viewModel.load()
     }
     val context = LocalContext.current
+    val requestNotifications = rememberNotificationPermissionRequest()
     viewModel.collectSideEffect { effect ->
         val text =
             when (effect) {
@@ -92,7 +94,10 @@ fun WorkScreen(
                 is ReaderAction.SetBgColor -> viewModel.setBgColor(action.color)
                 is ReaderAction.SetTextColor -> viewModel.setTextColor(action.color)
                 ReaderAction.TogglePin -> viewModel.togglePin()
-                ReaderAction.ToggleObserve -> viewModel.toggleObserveWork()
+                ReaderAction.ToggleObserve -> {
+                    if (!state.observed) requestNotifications()
+                    viewModel.toggleObserveWork()
+                }
                 ReaderAction.GoAuthor -> onOpenAuthor(workDir)
                 is ReaderAction.SetAutoScrollSpeed -> viewModel.setAutoScrollSpeed(action.speed)
                 is ReaderAction.SetTtsRate -> viewModel.setTtsRate(action.rate)

@@ -275,6 +275,8 @@ class DefaultAuthorRepository(
 
     override suspend fun clearNotNotified(links: List<String>) = dao.clearNotNotified(links)
 
+    override suspend fun notNotifiedWorks(): List<ObservedWork> = observedDao.getNotNotified().map { it.toDomain() }
+
     /** Отслеживается ли книга: есть запись и не исключена, либо отслеживается её автор. */
     override fun observeWorkObserved(
         link: String,

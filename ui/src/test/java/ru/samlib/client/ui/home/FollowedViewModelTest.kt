@@ -39,6 +39,7 @@ class FollowedViewModelTest {
                     authorRepo,
                     UnfollowAuthorUseCase(authorRepo),
                     ImportFollowedAuthorsUseCase(authorRepo),
+                    {},
                 )
             vm.test(this) {
                 expectInitialState()
@@ -74,6 +75,7 @@ class FollowedViewModelTest {
                     authorRepo,
                     UnfollowAuthorUseCase(authorRepo),
                     ImportFollowedAuthorsUseCase(authorRepo),
+                    {},
                 )
             vm.test(this) {
                 expectInitialState()

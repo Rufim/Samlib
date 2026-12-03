@@ -36,7 +36,7 @@ class AuthorFollowUpdatesTest {
             val engine =
                 MockEngine { respond(ByteReadChannel(authorHtml(size).toByteArray(cp1251))) }
             val authorDao = FakeAuthorDao()
-            val observedDao = FakeObservedWorkDao()
+            val observedDao = FakeObservedWorkDao(authorDao)
             val repo =
                 DefaultAuthorRepository(
                     SamlibHttpClient(engine),
@@ -63,6 +63,11 @@ class AuthorFollowUpdatesTest {
 
             // повторная проверка без изменений — не дублирует уведомление
             assertTrue(repo.checkFollowedUpdates().isEmpty())
+
+            // уведомление не показано (флаг не сброшен) — книга остаётся ожидающей
+            assertEquals(listOf("/t/test/work1.shtml"), repo.notNotifiedWorks().map { it.link })
+            repo.clearNotNotified(listOf("/t/test/"))
+            assertTrue(repo.notNotifiedWorks().isEmpty())
 
             repo.markSeen("/t/test/")
             assertFalse(authorDao.get("/t/test/")!!.hasUpdates)

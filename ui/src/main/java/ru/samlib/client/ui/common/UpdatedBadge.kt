@@ -20,6 +20,8 @@ fun UpdatedBadge(
         text,
         color = MaterialTheme.colorScheme.onError,
         style = MaterialTheme.typography.labelSmall,
+        maxLines = 1,
+        softWrap = false,
         modifier =
             modifier
                 .clip(RoundedCornerShape(6.dp))

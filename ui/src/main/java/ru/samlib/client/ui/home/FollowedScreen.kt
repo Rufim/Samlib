@@ -54,6 +54,7 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 import ru.samlib.client.domain.model.Author
 import ru.samlib.client.ui.R
 import ru.samlib.client.ui.common.UpdatedBadge
+import ru.samlib.client.ui.common.rememberNotificationPermissionRequest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -74,6 +75,11 @@ fun FollowedScreen(
         viewModel.observeBooks()
     }
     val ctx = LocalContext.current
+    val requestNotifications = rememberNotificationPermissionRequest()
+    val hasFollowed = state.items.isNotEmpty() || state.books.isNotEmpty()
+    LaunchedEffect(hasFollowed) {
+        if (hasFollowed) requestNotifications()
+    }
 
     val exportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -108,7 +114,12 @@ fun FollowedScreen(
     val authorDeletedMessage = stringResource(R.string.followed_author_deleted)
     val bookDeletedMessage = stringResource(R.string.followed_book_deleted)
     val undoLabel = stringResource(R.string.followed_undo)
+    val checkStartedMessage = stringResource(R.string.followed_check_started)
     viewModel.collectSideEffect { effect ->
+        if (effect is FollowedSideEffect.CheckStarted) {
+            Toast.makeText(ctx, checkStartedMessage, Toast.LENGTH_SHORT).show()
+            return@collectSideEffect
+        }
         scope.launch {
             snackbarHostState.currentSnackbarData?.dismiss()
             val job =
@@ -120,6 +131,7 @@ fun FollowedScreen(
                 when (effect) {
                     is FollowedSideEffect.AuthorDeleted -> authorDeletedMessage
                     is FollowedSideEffect.BookDeleted -> bookDeletedMessage
+                    FollowedSideEffect.CheckStarted -> return@launch
                 }
             val result =
                 snackbarHostState.showSnackbar(
@@ -137,6 +149,7 @@ fun FollowedScreen(
                         )
 
                     is FollowedSideEffect.BookDeleted -> viewModel.restoreBook(effect.work)
+                    FollowedSideEffect.CheckStarted -> Unit
                 }
             }
         }
@@ -165,6 +178,14 @@ fun FollowedScreen(
                         )
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.followed_check_now)) },
+                            onClick = {
+                                menuOpen = false
+                                requestNotifications()
+                                viewModel.checkNow()
+                            },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.followed_import)) },
                             onClick = {
@@ -307,7 +328,11 @@ private fun AuthorRow(
     ) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(author.fullName ?: author.link, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    author.fullName ?: author.link,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
                 if (author.hasUpdates) UpdatedBadge(modifier = Modifier.padding(start = 6.dp))
             }
             author.lastUpdateDate?.let {
@@ -347,7 +372,11 @@ private fun BookRow(
     ) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(book.title ?: book.link, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    book.title ?: book.link,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
                 if (book.changed) UpdatedBadge(modifier = Modifier.padding(start = 6.dp))
             }
             Text(

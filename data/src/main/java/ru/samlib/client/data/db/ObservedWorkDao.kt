@@ -46,4 +46,10 @@ interface ObservedWorkDao {
 
     @Query("SELECT COUNT(*) FROM observed_works WHERE authorLink = :authorLink AND changed = 1 AND excluded = 0")
     suspend fun countChangedByAuthor(authorLink: String): Int
+
+    @Query(
+        "SELECT w.* FROM observed_works w JOIN authors a ON a.link = w.authorLink " +
+            "WHERE a.isObservable = 1 AND a.notNotified = 1 AND w.changed = 1 AND w.excluded = 0",
+    )
+    suspend fun getNotNotified(): List<ObservedWorkEntity>
 }

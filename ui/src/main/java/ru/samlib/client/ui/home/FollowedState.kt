@@ -21,4 +21,7 @@ sealed interface FollowedSideEffect {
     data class BookDeleted(
         val work: ObservedWork,
     ) : FollowedSideEffect
+
+    /** Запущена разовая проверка обновлений. */
+    data object CheckStarted : FollowedSideEffect
 }
