@@ -26,7 +26,7 @@ class WorkContentParserTest {
         assertTrue(blocks.any { it is ContentBlock.Heading && it.level == 2 })
         assertTrue(blocks.any { it is ContentBlock.Preformatted && it.text.contains("Строка 1") })
         assertTrue(blocks.any { it is ContentBlock.Divider })
-        assertTrue(blocks.any { it is ContentBlock.ImageBlock && it.url == "http://samlib.ru/pic.jpg" })
+        assertTrue(blocks.any { it is ContentBlock.ImageBlock && it.url == "https://samlib.ru/pic.jpg" })
     }
 
     @Test

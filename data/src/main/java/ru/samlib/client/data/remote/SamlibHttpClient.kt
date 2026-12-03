@@ -92,7 +92,7 @@ class SamlibHttpClient private constructor(
 
     private fun normalizeDomain(d: String): String {
         val s = d.trim().removeSuffix("/")
-        return if (s.startsWith("http", ignoreCase = true)) s else "http://$s"
+        return if (s.startsWith("http", ignoreCase = true)) s else "https://$s"
     }
 
     /** Быстрая проверка доступности хоста samlib (для офлайн-режима). */

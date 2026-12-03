@@ -17,7 +17,7 @@ class IllustrationsParserTest {
 
         assertTrue("непустой список", images.isNotEmpty())
         val img = images.first()
-        assertTrue("полный url картинки", img.url.startsWith("http://samlib.ru/img/"))
+        assertTrue("полный url картинки", img.url.startsWith("https://samlib.ru/img/"))
         assertTrue("есть размеры", (img.width ?: 0) > 0 && (img.height ?: 0) > 0)
     }
 }

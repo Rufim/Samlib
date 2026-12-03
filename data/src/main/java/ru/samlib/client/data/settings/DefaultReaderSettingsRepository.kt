@@ -79,7 +79,7 @@ class DefaultReaderSettingsRepository(
         dataStore.edit { it[fileLoggingKey] = value }
     }
 
-    /** Домен samlib (пусто = по умолчанию http://samlib.ru) и HTTP-прокси «host:port». */
+    /** Домен samlib (пусто = по умолчанию https://samlib.ru) и HTTP-прокси «host:port». */
     override val network: Flow<NetworkSettings> =
         dataStore.data.map { p ->
             NetworkSettings(

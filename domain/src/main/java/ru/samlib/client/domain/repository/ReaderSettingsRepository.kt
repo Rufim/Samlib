@@ -29,7 +29,7 @@ interface ReaderSettingsRepository {
 
     suspend fun setFileLogging(value: Boolean)
 
-    /** Домен samlib (пусто = по умолчанию http://samlib.ru) и HTTP-прокси «host:port». */
+    /** Домен samlib (пусто = по умолчанию https://samlib.ru) и HTTP-прокси «host:port». */
     val network: Flow<NetworkSettings>
 
     suspend fun setSamlibDomain(domain: String)

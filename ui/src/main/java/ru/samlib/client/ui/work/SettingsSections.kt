@@ -279,7 +279,7 @@ fun NetworkSection(
         value = d,
         onValueChange = { d = it },
         label = { Text(stringResource(R.string.settings_domain_label)) },
-        placeholder = { Text("http://samlib.ru") },
+        placeholder = { Text("https://samlib.ru") },
         singleLine = true,
         modifier =
             Modifier
