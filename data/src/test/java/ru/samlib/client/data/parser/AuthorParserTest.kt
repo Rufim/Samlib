@@ -140,7 +140,7 @@ class AuthorParserTest {
             </body></html>
             """.trimIndent()
         val author = AuthorParser().parse(html, "/t/test/")
-        assertEquals("http://samlib.ru/i/t/test/photo2.jpg", author.avatarUrl)
+        assertEquals("https://samlib.ru/i/t/test/photo2.jpg", author.avatarUrl)
     }
 
     @Test
