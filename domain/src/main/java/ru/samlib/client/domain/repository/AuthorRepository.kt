@@ -53,6 +53,9 @@ interface AuthorRepository {
 
     suspend fun clearNotNotified(links: List<String>)
 
+    /** Изменённые книги авторов, о которых ещё не было уведомления (например, уведомления были запрещены). */
+    suspend fun notNotifiedWorks(): List<ObservedWork>
+
     /** Отслеживается ли книга: есть запись и не исключена, либо отслеживается её автор. */
     fun observeWorkObserved(
         link: String,

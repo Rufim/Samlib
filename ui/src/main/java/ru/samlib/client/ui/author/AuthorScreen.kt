@@ -53,6 +53,7 @@ import ru.samlib.client.ui.common.ErrorBox
 import ru.samlib.client.ui.common.LoadingBox
 import ru.samlib.client.ui.common.UpdatedBadge
 import ru.samlib.client.ui.common.htmlToAnnotatedString
+import ru.samlib.client.ui.common.rememberNotificationPermissionRequest
 import ru.samlib.client.ui.common.resolveSamlibHref
 import ru.samlib.client.ui.theme.SamlibTheme
 import java.math.BigDecimal
@@ -107,6 +108,7 @@ fun AuthorScreen(
     viewModel: AuthorViewModel = koinViewModel { parametersOf(link) },
 ) {
     val state by viewModel.collectAsState()
+    val requestNotifications = rememberNotificationPermissionRequest()
     viewModel.collectSideEffect { effect ->
         when (effect) {
             is AuthorSideEffect.OpenWork -> onAction(AuthorAction.OpenWork(effect.link))
@@ -191,7 +193,10 @@ fun AuthorScreen(
                             )
                         }
                     }
-                    IconButton(onClick = { viewModel.toggleFollow() }) {
+                    IconButton(onClick = {
+                        if (!state.isFollowed) requestNotifications()
+                        viewModel.toggleFollow()
+                    }) {
                         Icon(
                             imageVector = if (state.isFollowed) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                             contentDescription =

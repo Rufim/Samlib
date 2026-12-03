@@ -47,6 +47,8 @@
     <string name="followed_changed_date">изменен: %1$s</string>
     <string name="followed_seen">Просмотрено</string>
     <string name="followed_unfollow">Отписаться</string>
+    <string name="followed_check_now">Проверить обновления</string>
+    <string name="followed_check_started">Проверка обновлений запущена</string>
 
     <!-- LoginScreen -->
     <string name="login_title">Вход на samlib.ru</string>

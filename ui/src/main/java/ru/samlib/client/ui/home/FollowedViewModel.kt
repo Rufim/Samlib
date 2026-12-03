@@ -14,6 +14,7 @@ class FollowedViewModel(
     private val authorRepo: AuthorRepository,
     private val unfollowAuthor: UnfollowAuthorUseCase,
     private val importFollowedAuthors: ImportFollowedAuthorsUseCase,
+    private val updateTrigger: FollowedUpdateTrigger,
 ) : ViewModel(),
     ContainerHost<FollowedState, FollowedSideEffect> {
     override val container =
@@ -65,4 +66,10 @@ class FollowedViewModel(
 
     /** Импорт: строки «link[\tИмя]». */
     fun import(text: String) = intent { importFollowedAuthors(text) }
+
+    fun checkNow() =
+        intent {
+            updateTrigger.checkNow()
+            postSideEffect(FollowedSideEffect.CheckStarted)
+        }
 }

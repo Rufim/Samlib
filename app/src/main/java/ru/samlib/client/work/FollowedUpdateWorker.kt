@@ -14,7 +14,9 @@ import androidx.core.content.ContextCompat
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -37,10 +39,18 @@ class FollowedUpdateWorker(
     override suspend fun doWork(): Result {
         val updated =
             runCatching { authorRepo.checkFollowedUpdates() }.getOrElse { return Result.retry() }
-        updated.forEach { notifyWork(it) }
-        if (updated.isNotEmpty()) {
+        // Без разрешения флаг notNotified не сбрасываем: уведомим, когда уведомления разрешат.
+        if (!canNotify()) return Result.success()
+        val updatedAuthors = updated.map { it.authorLink }.toSet()
+        val pending =
+            runCatching { authorRepo.notNotifiedWorks() }
+                .getOrDefault(emptyList())
+                .filter { it.authorLink !in updatedAuthors }
+        val toNotify = (updated + pending).distinctBy { it.link }
+        toNotify.forEach { notifyWork(it) }
+        if (toNotify.isNotEmpty()) {
             authorRepo.clearNotNotified(
-                updated
+                toNotify
                     .map { it.authorLink }
                     .distinct(),
             )
@@ -48,16 +58,17 @@ class FollowedUpdateWorker(
         return Result.success()
     }
 
+    private fun canNotify(): Boolean {
+        val ctx = applicationContext
+        val granted =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+        return granted && NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+    }
+
     private fun notifyWork(w: ObservedWork) {
         val ctx = applicationContext
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                ctx,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             nm.createNotificationChannel(
@@ -99,6 +110,7 @@ class FollowedUpdateWorker(
         const val EXTRA_WORK_LINK = "extra_work_link"
         private const val CHANNEL = "followed_updates"
         private const val UNIQUE = "followed_update_check"
+        private const val UNIQUE_NOW = "followed_update_check_now"
 
         /** Планирует периодическую проверку (раз в 6 часов, при наличии сети). */
         fun schedule(context: Context) {
@@ -110,6 +122,18 @@ class FollowedUpdateWorker(
             WorkManager
                 .getInstance(context)
                 .enqueueUniquePeriodicWork(UNIQUE, ExistingPeriodicWorkPolicy.KEEP, request)
+        }
+
+        /** Разовая проверка по запросу пользователя («Проверить обновления»). */
+        fun checkNow(context: Context) {
+            val request =
+                OneTimeWorkRequestBuilder<FollowedUpdateWorker>()
+                    .setConstraints(
+                        Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build(),
+                    ).build()
+            WorkManager
+                .getInstance(context)
+                .enqueueUniqueWork(UNIQUE_NOW, ExistingWorkPolicy.KEEP, request)
         }
     }
 }

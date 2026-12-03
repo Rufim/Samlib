@@ -6,7 +6,9 @@ import kotlinx.coroutines.flow.map
 import ru.samlib.client.data.db.ObservedWorkDao
 import ru.samlib.client.data.db.ObservedWorkEntity
 
-class FakeObservedWorkDao : ObservedWorkDao {
+class FakeObservedWorkDao(
+    private val authorDao: FakeAuthorDao? = null,
+) : ObservedWorkDao {
     private val map = linkedMapOf<String, ObservedWorkEntity>()
     private val state = MutableStateFlow<List<ObservedWorkEntity>>(emptyList())
 
@@ -65,4 +67,10 @@ class FakeObservedWorkDao : ObservedWorkDao {
 
     override suspend fun countChangedByAuthor(authorLink: String): Int =
         map.values.count { it.authorLink == authorLink && it.changed && !it.excluded }
+
+    override suspend fun getNotNotified(): List<ObservedWorkEntity> =
+        map.values.filter { w ->
+            val a = authorDao?.get(w.authorLink)
+            a != null && a.isObservable && a.notNotified && w.changed && !w.excluded
+        }
 }
