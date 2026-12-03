@@ -18,13 +18,13 @@ val keystoreProperties =
 
 android {
     namespace = "ru.samlib.client"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ru.samlib.client"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 69
+        targetSdk = 36
+        versionCode = 70
         versionName = "0.8.2"
     }
 
