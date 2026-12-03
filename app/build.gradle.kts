@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.baselineprofile)
     alias(libs.plugins.detekt)
 }
 
@@ -24,8 +25,8 @@ android {
         applicationId = "ru.samlib.client"
         minSdk = 26
         targetSdk = 36
-        versionCode = 70
-        versionName = "0.8.2"
+        versionCode = 71
+        versionName = "0.8.3"
     }
 
     signingConfigs {
@@ -41,12 +42,19 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
             signingConfig = signingConfigs.findByName("release")
+        }
+        create("staging") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".r8"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
         }
     }
 
@@ -66,6 +74,22 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+        }
+    }
+}
+
+baselineProfile {
+    mergeIntoMain = true
+    saveInSrc = true
+    automaticGenerationDuringBuild = false
+}
+
+// Сборки для генерации профиля ставятся отдельным пакетом, не задевая установленное приложение.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        val type = variant.buildType.orEmpty()
+        if (type.startsWith("nonMinified") || type.startsWith("benchmark")) {
+            variant.applicationId.set("ru.samlib.client.bp")
         }
     }
 }
@@ -94,6 +118,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
